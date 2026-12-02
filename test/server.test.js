@@ -23,6 +23,22 @@ tap.test("POST /tasks with invalid data", async (t) => {
   t.end();
 });
 
+tap.test("POST /tasks rejects empty or whitespace-only text fields", async (t) => {
+  const invalidTasks = [
+    { title: "", description: "Description", completed: false },
+    { title: " \t ", description: "Description", completed: false },
+    { title: "Title", description: "", completed: false },
+    { title: "Title", description: " \t ", completed: false },
+  ];
+
+  for (const task of invalidTasks) {
+    const response = await server.post("/tasks").send(task);
+    t.equal(response.status, 400);
+  }
+
+  t.end();
+});
+
 tap.test("GET /tasks", async (t) => {
   const response = await server.get("/tasks");
   t.equal(response.status, 200);
@@ -86,6 +102,22 @@ tap.test("PUT /tasks/:id with invalid data", async (t) => {
   };
   const response = await server.put("/tasks/1").send(updatedTask);
   t.equal(response.status, 400);
+  t.end();
+});
+
+tap.test("PUT /tasks/:id rejects empty or whitespace-only text fields", async (t) => {
+  const invalidTasks = [
+    { title: "", description: "Description", completed: false },
+    { title: " \t ", description: "Description", completed: false },
+    { title: "Title", description: "", completed: false },
+    { title: "Title", description: " \t ", completed: false },
+  ];
+
+  for (const task of invalidTasks) {
+    const response = await server.put("/tasks/1").send(task);
+    t.equal(response.status, 400);
+  }
+
   t.end();
 });
 

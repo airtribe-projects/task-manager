@@ -5,7 +5,9 @@ function isValidTask(task) {
         typeof task === 'object' &&
         !Array.isArray(task) &&
         typeof task.title === 'string' &&
+        task.title.trim().length > 0 &&
         typeof task.description === 'string' &&
+        task.description.trim().length > 0 &&
         typeof task.completed === 'boolean';
 }
 
