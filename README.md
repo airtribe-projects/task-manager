@@ -35,50 +35,45 @@ task-manager/
 ├── .gitignore
 │
 └── test/
-    └── server.test.js
+└── server.test.js
 
 ## Getting Started
 
 ### 1. Clone the repository
 
 bash
-git clone <your-forked-repository-url>
-
+git clone - https://github.com/airtribe-projects/task-manager
 
 ### 2. Navigate to the project directory
 
 bash
 cd task-manager
 
-
 ### 3. Install dependencies
 
 bash
 npm install
-
 
 ### 4. Start the development server
 
 bash
 npm run dev
 
-
 The server will start at:
 
 http://localhost:3000
-
 
 ## API Endpoints
 
 Base URL: `http://localhost:3000`
 
-| Method | Endpoint | Description | Success Status |
-|---|---|---|---|
-| POST | `/tasks` | Create a new task | 201 Created |
-| GET | `/tasks` | Retrieve all tasks | 200 OK |
-| GET | `/tasks/:id` | Retrieve a task by ID | 200 OK |
-| PUT | `/tasks/:id` | Update a task | 200 OK |
-| DELETE | `/tasks/:id` | Delete a task | 200 OK |
+| Method | Endpoint     | Description           | Success Status |
+| ------ | ------------ | --------------------- | -------------- |
+| POST   | `/tasks`     | Create a new task     | 201 Created    |
+| GET    | `/tasks`     | Retrieve all tasks    | 200 OK         |
+| GET    | `/tasks/:id` | Retrieve a task by ID | 200 OK         |
+| PUT    | `/tasks/:id` | Update a task         | 200 OK         |
+| DELETE | `/tasks/:id` | Delete a task         | 200 OK         |
 
 ## API Usage
 
@@ -90,11 +85,10 @@ Request body:
 
 json
 {
-  "title": "Learn Node.js",
-  "description": "Understand Express and REST APIs",
-  "completed": false
+"title": "Learn Node.js",
+"description": "Understand Express and REST APIs",
+"completed": false
 }
-
 
 A successful request returns `201 Created`.
 
@@ -120,11 +114,10 @@ Request body:
 
 json
 {
-  "title": "Learn Express.js",
-  "description": "Build RESTful APIs using Express",
-  "completed": true
+"title": "Learn Express.js",
+"description": "Build RESTful APIs using Express",
+"completed": true
 }
-
 
 Updates the task with the specified ID.
 
@@ -152,12 +145,12 @@ Invalid or incomplete data returns `400 Bad Request`.
 
 The API uses standard HTTP status codes:
 
-| Status Code | Meaning |
-|---|---|
-| 200 | Request successful |
-| 201 | Resource created successfully |
-| 400 | Invalid request data |
-| 404 | Requested task not found |
+| Status Code | Meaning                       |
+| ----------- | ----------------------------- |
+| 200         | Request successful            |
+| 201         | Resource created successfully |
+| 400         | Invalid request data          |
+| 404         | Requested task not found      |
 
 ## Running Tests
 
@@ -166,8 +159,7 @@ Run the automated test suite using:
 bash
 npm run test
 
-
-The project uses **Tap** and **Supertest** to test API endpoints, including:
+The project uses Tap and Supertest to test API endpoints, including:
 
 - Creating tasks with valid data.
 - Rejecting invalid task data.
@@ -182,8 +174,7 @@ The project uses **Tap** and **Supertest** to test API endpoints, including:
 The current test suite passes successfully:
 
 Asserts: 19 pass, 0 fail
-Suites:  1 pass, 0 fail
-
+Suites: 1 pass, 0 fail
 
 ## Data Storage
 
@@ -205,7 +196,5 @@ This project currently uses in-memory task data loaded from `task.json`.
 
 - GitHub: https://github.com/mrritikjain
 - Portfolio: https://portfolioritikjain.netlify.app
-
----
 
 Built as part of the Airtribe Backend Engineering Launchpad project.
