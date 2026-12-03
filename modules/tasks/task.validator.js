@@ -33,7 +33,9 @@ const validateReqBody = (req, res, next) => {
 
   if (
     typeof title === "string" &&
+    title.trim().length > 0 &&
     typeof description === "string" &&
+    description.trim().length > 0 &&
     typeof completed === "boolean" &&
     typeof id === "undefined"
   ) {

@@ -1,5 +1,7 @@
 const { tasks } = require("../../data/tasks.json");
 
+let tasksCounter = Math.max(...tasks.map((task) => task.id), 0);
+
 const findTasks = ({ skip, limit }) => {
   return tasks.slice(skip, limit ? skip + limit : undefined);
 };
@@ -15,9 +17,10 @@ const findTaskById = (taskId) => {
 };
 
 const createTask = ({ title, description, completed }) => {
-  const id = tasks.length + 1;
+  const id = tasksCounter + 1;
   const newTask = { id, title, description, completed };
   tasks.push(newTask);
+  tasksCounter++;
   return newTask;
 };
 

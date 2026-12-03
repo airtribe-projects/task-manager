@@ -1,3 +1,6 @@
+// Express calls a four-argument middleware only when an
+// error has been passed along, either thrown or sent with
+// next(err)
 const errorHandler = (err, req, res, next) => {
   console.error(err.stack);
   const [type, message] = err.message.split("__");
@@ -16,8 +19,6 @@ const errorHandler = (err, req, res, next) => {
     type: "INTERNAL_SERVER_ERROR",
     message: "An unexpected error occurred.",
   });
-
-  next();
 };
 
 module.exports = errorHandler;

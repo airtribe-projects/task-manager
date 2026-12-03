@@ -21,7 +21,7 @@ This is a REST API for tasks. It uses Node.js and Express 5. The API keeps the d
    npm run dev
    ```
 
-The server uses the port in `.env`.
+The server uses the port in `.env`. If `PORT` is not set, the server uses port 3003.
 
 ## Tests
 
@@ -42,7 +42,7 @@ npm run test
 `GET /tasks` accepts two query parameters:
 
 - `skip`: The number of tasks to skip. The default is 0.
-- `limit`: The maximum number of tasks to give.
+- `limit`: The maximum number of tasks to give. If `limit` is 0 or not set, the API gives all tasks.
 
 Example:
 
@@ -56,7 +56,8 @@ curl -X POST http://localhost:6262/tasks \
 
 - Send the body as JSON.
 - The body must have `title` (string), `description` (string), and `completed` (boolean).
-- Do not send `id` in the body. The server sets the `id`.
+- `title` and `description` must not be empty or contain only spaces.
+- Do not send `id` in the body. The server sets the `id`. The server does not use an `id` again after you remove a task.
 - The `:id`, `skip`, and `limit` values must be digits only.
 
 ## Errors
@@ -67,8 +68,8 @@ All errors have this format:
 { "type": "NOT_FOUND", "message": "Task not found" }
 ```
 
-| Status | Cause                                                      |
-| ------ | ---------------------------------------------------------- |
-| 400    | The id, query, or body is not valid. The route is unknown. |
-| 404    | The task does not exist.                                   |
-| 500    | An unexpected error occurred on the server.                |
+| Status | Cause                                       |
+| ------ | ------------------------------------------- |
+| 400    | The id, query, or body is not valid.        |
+| 404    | The task does not exist. The route is unknown. |
+| 500    | An unexpected error occurred on the server. |
