@@ -60,6 +60,43 @@ tap.test("GET /tasks?sort orders by creation date", async (t) => {
   t.equal(bad.status, 400);
 });
 
+tap.test("Tasks have a priority", async (t) => {
+  const created = await server
+    .post("/tasks")
+    .send({ title: "Fix bug", description: "Urgent", completed: false, priority: "high" });
+  t.equal(created.status, 201);
+  t.equal(created.body.priority, "high");
+
+  const defaulted = await server.get("/tasks/3");
+  t.equal(defaulted.body.priority, "medium");
+
+  const bad = await server
+    .post("/tasks")
+    .send({ title: "X", description: "Y", completed: false, priority: "urgent" });
+  t.equal(bad.status, 400);
+});
+
+tap.test("PUT /tasks/:id keeps priority unless given", async (t) => {
+  const kept = await server
+    .put("/tasks/17")
+    .send({ title: "Fix bug", description: "Done", completed: true });
+  t.equal(kept.body.priority, "high");
+
+  const changed = await server
+    .put("/tasks/17")
+    .send({ title: "Fix bug", description: "Done", completed: true, priority: "low" });
+  t.equal(changed.body.priority, "low");
+});
+
+tap.test("GET /tasks/priority/:level", async (t) => {
+  const low = await server.get("/tasks/priority/low");
+  t.equal(low.status, 200);
+  t.same(low.body.map((task) => task.id), [17]);
+
+  const bad = await server.get("/tasks/priority/urgent");
+  t.equal(bad.status, 400);
+});
+
 tap.test("Unknown route", async (t) => {
   const response = await server.get("/nope");
   t.equal(response.status, 404);

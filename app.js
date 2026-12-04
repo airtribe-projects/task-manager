@@ -6,8 +6,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ponytail: in-memory store seeded from task.json; changes are lost on restart by design
+const PRIORITIES = ['low', 'medium', 'high'];
+
 const startedAt = new Date().toISOString();
-const tasks = require('./task.json').tasks.map((task) => ({ createdAt: startedAt, ...task }));
+const tasks = require('./task.json').tasks.map((task) => ({
+    priority: 'medium',
+    createdAt: startedAt,
+    ...task,
+}));
 let nextId = Math.max(0, ...tasks.map((t) => t.id)) + 1;
 
 // Returns a list of problems with a task body; empty list means valid.
@@ -21,6 +27,9 @@ function validateTask(body) {
     }
     if (typeof body.completed !== 'boolean') {
         errors.push('completed is required and must be a boolean');
+    }
+    if (body.priority !== undefined && !PRIORITIES.includes(body.priority)) {
+        errors.push(`priority must be one of: ${PRIORITIES.join(', ')}`);
     }
     return errors;
 }
@@ -61,6 +70,14 @@ app.get('/tasks', (req, res) => {
     res.json(result);
 });
 
+app.get('/tasks/priority/:level', (req, res) => {
+    const { level } = req.params;
+    if (!PRIORITIES.includes(level)) {
+        return res.status(400).json({ error: `level must be one of: ${PRIORITIES.join(', ')}` });
+    }
+    res.json(tasks.filter((t) => t.priority === level));
+});
+
 app.get('/tasks/:id', findTask, (req, res) => {
     res.json(req.task);
 });
@@ -70,8 +87,15 @@ app.post('/tasks', (req, res) => {
     if (errors.length) {
         return res.status(400).json({ errors });
     }
-    const { title, description, completed } = req.body;
-    const task = { id: nextId++, title, description, completed, createdAt: new Date().toISOString() };
+    const { title, description, completed, priority = 'medium' } = req.body;
+    const task = {
+        id: nextId++,
+        title,
+        description,
+        completed,
+        priority,
+        createdAt: new Date().toISOString(),
+    };
     tasks.push(task);
     res.status(201).json(task);
 });
@@ -81,8 +105,9 @@ app.put('/tasks/:id', findTask, (req, res) => {
     if (errors.length) {
         return res.status(400).json({ errors });
     }
-    const { title, description, completed } = req.body;
-    Object.assign(req.task, { title, description, completed });
+    // priority is optional on update; leaving it out keeps the current value.
+    const { title, description, completed, priority = req.task.priority } = req.body;
+    Object.assign(req.task, { title, description, completed, priority });
     res.json(req.task);
 });
 
