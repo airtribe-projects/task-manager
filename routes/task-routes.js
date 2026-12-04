@@ -1,30 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const taskData = require("../task.json");
+const { validateTask } = require("../middleware/validate-task");
 
 const tasks = taskData.tasks;
 
-const validateTask = (task) => {
-  const errors = [];
-  if (typeof task.title !== "string" || !task.title.trim()) {
-    errors.push("title must be a non-empty string");
-  }
-  if (typeof task.description !== "string" || !task.description.trim()) {
-    errors.push("description must be a non-empty string");
-  }
-  if (typeof task.completed !== "boolean") {
-    errors.push("completed must be a boolean");
-  }
-  return errors;
-};
-
-router.post("/", (req, res) => {
+router.post("/", validateTask, (req, res) => {
   const { title, description, completed } = req.body;
 
-  const errors = validateTask({ title, description, completed });
-  if (errors.length) {
-    return res.status(400).send({ errors });
-  }
   const newTask = {
     id: tasks.length + 1,
     title,
@@ -47,16 +30,12 @@ router.get("/:id", (req, res) => {
   res.send(task);
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", validateTask, (req, res) => {
   const task = tasks.find((task) => task.id === parseInt(req.params.id));
   if (!task) {
     return res.status(404).send({ error: "Task not found" });
   }
   const { title, description, completed } = req.body;
-  const errors = validateTask({ title, description, completed });
-  if (errors.length) {
-    return res.status(400).send({ errors });
-  }
 
   task.title = title;
   task.description = description;
