@@ -5,13 +5,32 @@ const port = 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.listen(port, (err) => {
-    if (err) {
-        return console.log('Something bad happened', err);
+// ponytail: in-memory store seeded from task.json; changes are lost on restart by design
+const tasks = require('./task.json').tasks;
+
+// Loads :id into req.task, or answers 404. Shared by every /tasks/:id route.
+function findTask(req, res, next) {
+    const task = tasks.find((t) => t.id === Number(req.params.id));
+    if (!task) {
+        return res.status(404).json({ error: `Task ${req.params.id} not found` });
     }
-    console.log(`Server is listening on ${port}`);
+    req.task = task;
+    next();
+}
+
+app.get('/tasks', (req, res) => {
+    res.json(tasks);
 });
 
+app.get('/tasks/:id', findTask, (req, res) => {
+    res.json(req.task);
+});
 
+// Listen only when run directly, so tests can import the app without holding port 3000.
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`Server is listening on ${port}`);
+    });
+}
 
 module.exports = app;
