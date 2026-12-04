@@ -7,6 +7,22 @@ app.use(express.urlencoded({ extended: true }));
 
 // ponytail: in-memory store seeded from task.json; changes are lost on restart by design
 const tasks = require('./task.json').tasks;
+let nextId = Math.max(0, ...tasks.map((t) => t.id)) + 1;
+
+// Returns a list of problems with a task body; empty list means valid.
+function validateTask(body) {
+    const errors = [];
+    if (typeof body.title !== 'string' || !body.title.trim()) {
+        errors.push('title is required and must be a non-empty string');
+    }
+    if (typeof body.description !== 'string' || !body.description.trim()) {
+        errors.push('description is required and must be a non-empty string');
+    }
+    if (typeof body.completed !== 'boolean') {
+        errors.push('completed is required and must be a boolean');
+    }
+    return errors;
+}
 
 // Loads :id into req.task, or answers 404. Shared by every /tasks/:id route.
 function findTask(req, res, next) {
@@ -24,6 +40,17 @@ app.get('/tasks', (req, res) => {
 
 app.get('/tasks/:id', findTask, (req, res) => {
     res.json(req.task);
+});
+
+app.post('/tasks', (req, res) => {
+    const errors = validateTask(req.body);
+    if (errors.length) {
+        return res.status(400).json({ errors });
+    }
+    const { title, description, completed } = req.body;
+    const task = { id: nextId++, title, description, completed };
+    tasks.push(task);
+    res.status(201).json(task);
 });
 
 // Listen only when run directly, so tests can import the app without holding port 3000.
