@@ -5,14 +5,14 @@ const port = 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// ponytail: in-memory store seeded from task.json; changes are lost on restart by design
 const PRIORITIES = ['low', 'medium', 'high'];
 
+// In-memory store seeded from task.json. Changes are lost when the server restarts.
 const startedAt = new Date().toISOString();
 const tasks = require('./task.json').tasks.map((task) => ({
-    priority: 'medium',
-    createdAt: startedAt,
     ...task,
+    priority: task.priority ?? 'medium',
+    createdAt: task.createdAt ?? startedAt,
 }));
 let nextId = Math.max(0, ...tasks.map((t) => t.id)) + 1;
 
