@@ -53,6 +53,21 @@ app.post('/tasks', (req, res) => {
     res.status(201).json(task);
 });
 
+app.put('/tasks/:id', findTask, (req, res) => {
+    const errors = validateTask(req.body);
+    if (errors.length) {
+        return res.status(400).json({ errors });
+    }
+    const { title, description, completed } = req.body;
+    Object.assign(req.task, { title, description, completed });
+    res.json(req.task);
+});
+
+app.delete('/tasks/:id', findTask, (req, res) => {
+    tasks.splice(tasks.indexOf(req.task), 1);
+    res.json(req.task);
+});
+
 // Listen only when run directly, so tests can import the app without holding port 3000.
 if (require.main === module) {
     app.listen(port, () => {
