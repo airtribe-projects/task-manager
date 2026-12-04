@@ -68,6 +68,19 @@ app.delete('/tasks/:id', findTask, (req, res) => {
     res.json(req.task);
 });
 
+app.use((req, res) => {
+    res.status(404).json({ error: `Route ${req.method} ${req.path} not found` });
+});
+
+// Malformed JSON arrives here with status 400 from express.json(); anything else is a 500.
+app.use((err, req, res, next) => {
+    const status = err.status || 500;
+    if (status >= 500) {
+        console.error(err);
+    }
+    res.status(status).json({ error: status < 500 ? err.message : 'Internal server error' });
+});
+
 // Listen only when run directly, so tests can import the app without holding port 3000.
 if (require.main === module) {
     app.listen(port, () => {
