@@ -6,7 +6,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ponytail: in-memory store seeded from task.json; changes are lost on restart by design
-const tasks = require('./task.json').tasks;
+const startedAt = new Date().toISOString();
+const tasks = require('./task.json').tasks.map((task) => ({ createdAt: startedAt, ...task }));
 let nextId = Math.max(0, ...tasks.map((t) => t.id)) + 1;
 
 // Returns a list of problems with a task body; empty list means valid.
@@ -34,8 +35,30 @@ function findTask(req, res, next) {
     next();
 }
 
+// Optional query: ?completed=true|false filters, ?sort=asc|desc orders by creation date.
 app.get('/tasks', (req, res) => {
-    res.json(tasks);
+    const { completed, sort } = req.query;
+    let result = tasks;
+
+    if (completed !== undefined) {
+        if (completed !== 'true' && completed !== 'false') {
+            return res.status(400).json({ error: 'completed must be true or false' });
+        }
+        result = result.filter((t) => t.completed === (completed === 'true'));
+    }
+
+    if (sort !== undefined) {
+        if (sort !== 'asc' && sort !== 'desc') {
+            return res.status(400).json({ error: 'sort must be asc or desc' });
+        }
+        const direction = sort === 'asc' ? 1 : -1;
+        // Same-millisecond timestamps (e.g. the seed data) fall back to id order.
+        result = [...result].sort(
+            (a, b) => direction * (a.createdAt.localeCompare(b.createdAt) || a.id - b.id)
+        );
+    }
+
+    res.json(result);
 });
 
 app.get('/tasks/:id', findTask, (req, res) => {
@@ -48,7 +71,7 @@ app.post('/tasks', (req, res) => {
         return res.status(400).json({ errors });
     }
     const { title, description, completed } = req.body;
-    const task = { id: nextId++, title, description, completed };
+    const task = { id: nextId++, title, description, completed, createdAt: new Date().toISOString() };
     tasks.push(task);
     res.status(201).json(task);
 });

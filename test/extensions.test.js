@@ -36,6 +36,30 @@ tap.test("DELETE /tasks/:id removes the task", async (t) => {
   t.equal(fetched.status, 404);
 });
 
+tap.test("GET /tasks?completed filters by status", async (t) => {
+  const done = await server.get("/tasks?completed=true");
+  t.equal(done.status, 200);
+  t.ok(done.body.length > 0);
+  t.ok(done.body.every((task) => task.completed === true));
+
+  const open = await server.get("/tasks?completed=false");
+  t.ok(open.body.every((task) => task.completed === false));
+
+  const bad = await server.get("/tasks?completed=yes");
+  t.equal(bad.status, 400);
+});
+
+tap.test("GET /tasks?sort orders by creation date", async (t) => {
+  const asc = await server.get("/tasks?sort=asc");
+  const desc = await server.get("/tasks?sort=desc");
+  const ids = (res) => res.body.map((task) => task.id);
+  t.same(ids(desc), ids(asc).reverse());
+  t.equal(ids(desc)[0], 16, "newest task first");
+
+  const bad = await server.get("/tasks?sort=sideways");
+  t.equal(bad.status, 400);
+});
+
 tap.test("Unknown route", async (t) => {
   const response = await server.get("/nope");
   t.equal(response.status, 404);
