@@ -4,20 +4,24 @@ const taskData = require("../task.json");
 
 const tasks = taskData.tasks;
 
+const validateTask = (task) => {
+  const errors = [];
+  if (typeof task.title !== "string" || !task.title.trim()) {
+    errors.push("title must be a non-empty string");
+  }
+  if (typeof task.description !== "string" || !task.description.trim()) {
+    errors.push("description must be a non-empty string");
+  }
+  if (typeof task.completed !== "boolean") {
+    errors.push("completed must be a boolean");
+  }
+  return errors;
+};
+
 router.post("/", (req, res) => {
   const { title, description, completed } = req.body;
 
-  const errors = [];
-  if (typeof title !== "string" || !title.trim()) {
-    errors.push("title must be a non-empty string");
-  }
-  if (typeof description !== "string" || !description.trim()) {
-    errors.push("description must be a non-empty string");
-  }
-  if (typeof completed !== "boolean") {
-    errors.push("completed must be a boolean");
-  }
-
+  const errors = validateTask({ title, description, completed });
   if (errors.length) {
     return res.status(400).send({ errors });
   }
@@ -49,19 +53,11 @@ router.put("/:id", (req, res) => {
     return res.status(404).send({ error: "Task not found" });
   }
   const { title, description, completed } = req.body;
-  const errors = [];
-  if (typeof title !== "string" || !title.trim()) {
-    errors.push("title must be a non-empty string");
-  }
-  if (typeof description !== "string" || !description.trim()) {
-    errors.push("description must be a non-empty string");
-  }
-  if (typeof completed !== "boolean") {
-    errors.push("completed must be a boolean");
-  }
+  const errors = validateTask({ title, description, completed });
   if (errors.length) {
     return res.status(400).send({ errors });
   }
+
   task.title = title;
   task.description = description;
   task.completed = completed;
