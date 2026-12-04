@@ -1,5 +1,5 @@
 const validateTask = (req, res, next) => {
-  const { title, description, completed } = req.body;
+  const { title, description, completed } = req.body ?? {};
 
   const errors = [];
   if (typeof title !== "string" || !title.trim()) {

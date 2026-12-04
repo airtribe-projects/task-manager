@@ -8,8 +8,9 @@ const tasks = taskData.tasks;
 router.post("/", validateTask, (req, res) => {
   const { title, description, completed } = req.body;
 
+  const maxId = tasks.reduce((maxId, task) => Math.max(maxId, task.id), 0);
   const newTask = {
-    id: tasks.length + 1,
+    id: maxId + 1,
     title,
     description,
     completed,
@@ -22,19 +23,31 @@ router.get("/", (req, res) => {
   res.send(tasks);
 });
 
-router.get("/:id", (req, res) => {
-  const task = tasks.find((task) => task.id === parseInt(req.params.id));
-  if (!task) {
+const parseTaskId = (id) => {
+  const taskId = Number(id);
+  return Number.isInteger(taskId) && String(taskId) === id ? taskId : null;
+};
+
+const checkTaskExists = (req, res, next) => {
+  const taskId = parseTaskId(req.params.id);
+
+  const taskIndex =
+    taskId === null ? -1 : tasks.findIndex((task) => task.id === taskId);
+
+  if (taskIndex === -1) {
     return res.status(404).send({ error: "Task not found" });
   }
-  res.send(task);
+
+  req.taskIndex = taskIndex;
+  next();
+};
+
+router.get("/:id", checkTaskExists, (req, res) => {
+  res.send(tasks[req.taskIndex]);
 });
 
-router.put("/:id", validateTask, (req, res) => {
-  const task = tasks.find((task) => task.id === parseInt(req.params.id));
-  if (!task) {
-    return res.status(404).send({ error: "Task not found" });
-  }
+router.put("/:id", checkTaskExists, validateTask, (req, res) => {
+  const task = tasks[req.taskIndex];
   const { title, description, completed } = req.body;
 
   task.title = title;
@@ -43,14 +56,8 @@ router.put("/:id", validateTask, (req, res) => {
   res.send(task);
 });
 
-router.delete("/:id", (req, res) => {
-  const taskIndex = tasks.findIndex(
-    (task) => task.id === parseInt(req.params.id),
-  );
-  if (taskIndex < 0) {
-    return res.status(404).send({ error: "Task not found" });
-  }
-  tasks.splice(taskIndex, 1);
+router.delete("/:id", checkTaskExists, (req, res) => {
+  tasks.splice(req.taskIndex, 1);
   res.send({ message: "Task deleted successfully" });
 });
 
