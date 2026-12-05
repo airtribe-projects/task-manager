@@ -48,13 +48,21 @@ app.get('/tasks', (req, res) => {
 
 // GET /tasks/:id - Retrieve a task by ID
 app.get('/tasks/:id', (req, res) => {
-    const id = Number(req.params.id);
+    const idParam = req.params.id;
 
-    if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-            message: 'Invalid task ID'
-        });
-    }
+if (!/^\d+$/.test(idParam)) {
+    return res.status(400).json({
+        message: 'Invalid task ID'
+    });
+}
+
+const id = Number(idParam);
+
+if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+        message: 'Invalid task ID'
+    });
+}
 
     const task = tasks.find(task => task.id === id);
 
@@ -93,13 +101,21 @@ app.post('/tasks', (req, res) => {
 
 // PUT /tasks/:id - Update an existing task
 app.put('/tasks/:id', (req, res) => {
-    const id = Number(req.params.id);
+    const idParam = req.params.id;
 
-    if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-            message: 'Invalid task ID'
-        });
-    }
+if (!/^\d+$/.test(idParam)) {
+    return res.status(400).json({
+        message: 'Invalid task ID'
+    });
+}
+
+const id = Number(idParam);
+
+if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+        message: 'Invalid task ID'
+    });
+}
 
     const taskIndex = tasks.findIndex(task => task.id === id);
 
@@ -129,13 +145,21 @@ app.put('/tasks/:id', (req, res) => {
 
 // DELETE /tasks/:id - Delete an existing task
 app.delete('/tasks/:id', (req, res) => {
-    const id = Number(req.params.id);
+    const idParam = req.params.id;
 
-    if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).json({
-            message: 'Invalid task ID'
-        });
-    }
+if (!/^\d+$/.test(idParam)) {
+    return res.status(400).json({
+        message: 'Invalid task ID'
+    });
+}
+
+const id = Number(idParam);
+
+if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+        message: 'Invalid task ID'
+    });
+}
 
     const taskIndex = tasks.findIndex(task => task.id === id);
 
