@@ -1,62 +1,71 @@
 # Task Manager API
 
-A RESTful API for managing tasks, built with Node.js and Express. Data is stored in memory and seeded from `task.json` on startup, so changes are lost when the server restarts.
+A REST API for managing tasks, built with Node.js and Express. Tasks are kept in memory and loaded from `task.json` at startup, so changes are lost on restart.
 
-## Setup
+## Getting started
 
-Requires Node.js 18 or later.
+Requires Node.js 18+.
 
 ```bash
 npm install
-npm start        # runs on http://localhost:3000 (override with PORT)
+npm start    # http://localhost:3000 (set PORT to change)
 npm test
+```
+
+## Task
+
+```json
+{ "id": 1, "title": "Set up environment", "description": "Install Node.js, npm, and git", "completed": true }
+```
+
+`id` is assigned by the server. `title` and `description` must be non-empty strings, and `completed` must be a boolean. All three are required for POST and PUT.
+
+## Endpoints
+
+| Method | Path         | Description    | Success | Errors   |
+| ------ | ------------ | -------------- | ------- | -------- |
+| GET    | `/tasks`     | List all tasks | 200     |          |
+| GET    | `/tasks/:id` | Get a task     | 200     | 400, 404 |
+| POST   | `/tasks`     | Create a task  | 201     | 400      |
+| PUT    | `/tasks/:id` | Update a task  | 200     | 400, 404 |
+| DELETE | `/tasks/:id` | Delete a task  | 200     | 400, 404 |
+
+- **400**: invalid body, malformed JSON, or an `id` that isn't a positive integer
+- **404**: no task with that `id`
+
+Errors are returned as JSON, for example:
+
+```json
+{ "error": "Validation failed", "details": ["completed is required and must be a boolean"] }
+```
+
+## Examples
+
+```bash
+# List tasks
+curl http://localhost:3000/tasks
+
+# Create a task
+curl -X POST http://localhost:3000/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Write docs","description":"Add a README","completed":false}'
+
+# Update a task
+curl -X PUT http://localhost:3000/tasks/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Set up environment","description":"Install Node.js","completed":true}'
+
+# Delete a task
+curl -X DELETE http://localhost:3000/tasks/1
 ```
 
 ## Project structure
 
 ```
-app.js                        Express app setup, 404 and error handlers
-src/routes/tasks.js           /tasks route handlers
-src/middleware/validation.js  Request body and id validation
-src/store/taskStore.js        In-memory task storage
+app.js                        App setup, 404 and error handling
+src/routes/tasks.js           Route handlers
+src/middleware/validation.js  Input validation
+src/store/taskStore.js        In-memory storage
 task.json                     Seed data
-```
-
-## Task shape
-
-| Field         | Type    | Notes                          |
-| ------------- | ------- | ------------------------------ |
-| `id`          | number  | Assigned by the server         |
-| `title`       | string  | Required, non-empty            |
-| `description` | string  | Required, non-empty            |
-| `completed`   | boolean | Required, must be `true`/`false` |
-
-## Endpoints
-
-| Method | Path         | Description         | Success | Errors   |
-| ------ | ------------ | ------------------- | ------- | -------- |
-| GET    | `/tasks`     | List all tasks      | 200     |          |
-| GET    | `/tasks/:id` | Get one task        | 200     | 400, 404 |
-| POST   | `/tasks`     | Create a task       | 201     | 400      |
-| PUT    | `/tasks/:id` | Replace a task      | 200     | 400, 404 |
-| DELETE | `/tasks/:id` | Delete a task       | 200     | 400, 404 |
-
-Errors return JSON such as `{ "error": "Validation failed", "details": [...] }`. A 400 means the body failed validation, the JSON was malformed, or `:id` was not a positive integer. A 404 means no task has that id.
-
-## Examples
-
-```bash
-curl http://localhost:3000/tasks
-
-curl http://localhost:3000/tasks/1
-
-curl -X POST http://localhost:3000/tasks \
-  -H 'Content-Type: application/json' \
-  -d '{"title":"Write docs","description":"Add a README","completed":false}'
-
-curl -X PUT http://localhost:3000/tasks/1 \
-  -H 'Content-Type: application/json' \
-  -d '{"title":"Set up environment","description":"Install Node.js","completed":true}'
-
-curl -X DELETE http://localhost:3000/tasks/1
+test/server.test.js           API tests
 ```
